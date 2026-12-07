@@ -23,7 +23,3 @@ CREATE INDEX idx_products_category ON stg_products(product_category_name);
 
 -- Index untuk stg_product_translation
 CREATE INDEX idx_translation_category ON stg_product_translation(product_category_name);
-
--- Fix collation mismatch antara stg_products dan stg_product_translation
-ALTER TABLE stg_products 
-MODIFY product_category_name VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;

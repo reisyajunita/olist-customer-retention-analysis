@@ -2,7 +2,7 @@
 
 [![Olist Dashboard](docs/images/olist_dashboard.png)](https://public.tableau.com/app/profile/reisya.junita/viz/OlistDashboard_17966106820200/Dashboard)
 
-Analisis ini bertujuan untuk memahami perilaku retensi pelanggan pada platform marketplace Olist Brazil menggunakan data transaksi periode 2016–2018.
+Analisis ini bertujuan untuk memahami perilaku retensi pelanggan pada platform marketplace Olist Brazil menggunakan data transaksi periode 2016–2018. Definisi pelanggan (`sekali beli` dan `repeat order`) dihitung berdasarkan pesanan berstatus `delivered`.
 
 ---
 
@@ -16,7 +16,7 @@ Analisis ini bertujuan untuk memahami perilaku retensi pelanggan pada platform m
 ---
 
 ## 🔍 Key Findings
-- **97% (90,557)** pelanggan hanya melakukan 1 kali pembelian, sedangkan hanya **3% (2,801)** yang repeat order dari total 93,358 pelanggan.
+- **97% (90,557)** pelanggan hanya melakukan 1 kali pembelian (`delivered`), sedangkan hanya **3% (2,801)** yang repeat order dari total 93,358 pelanggan.
 - Kategori yang paling banyak dibeli pelanggan repeat adalah **bed_bath_table** (842 order), **sports_leisure** (575), dan **furniture_decor** (574).
 - Rata-rata review score pelanggan repeat adalah **4.21**, dibandingkan **4.15** pada pelanggan sekali beli.
 - **Credit card** dipakai oleh **82.04% (2,298)** pelanggan repeat, jauh di atas metode lain.
@@ -36,7 +36,7 @@ Analisis ini bertujuan untuk memahami perilaku retensi pelanggan pada platform m
 
 ## 📁 Struktur Folder
 
-```
+```text
 OLIST_ANALYSIS/
 │
 ├── data/
@@ -72,7 +72,7 @@ OLIST_ANALYSIS/
 │   │   ├── 05_stg_products.sql
 │   │   ├── 06_stg_product_translation.sql
 │   │   ├── 07_stg_order_reviews.sql
-│   │   ├── 08_order_payments.sql
+│   │   ├── 08_stg_order_payments.sql
 │   │   ├── 09_add_index.sql
 │   │   └── 09b_customer_type_view.sql ← View jenis pelanggan (sekali beli / repeat order)
 │   └── 03_analysis/
@@ -83,7 +83,7 @@ OLIST_ANALYSIS/
 │       └── 14_BQ5_delivery.sql
 │
 ├── requirements.txt
-├── .env                              ← Credentials (tidak di-commit)
+├── .env.example                      ← Template kredensial lokal (.env tidak di-commit)
 ├── .gitignore
 └── README.md
 ```
