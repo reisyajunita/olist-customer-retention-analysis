@@ -11,7 +11,7 @@
 
 
 ## 2. Raw Tables
-Tabel raw di MySQL diberi nama `raw_customers`, `raw_orders`, `raw_order_items`, `raw_order_payments`, `raw_order_reviews`, `raw_products, raw_product_category_translation`, `raw_sellers`, `raw_geolocation`.
+Tabel raw di MySQL diberi nama `raw_customers`, `raw_orders`, `raw_order_items`, `raw_order_payments`, `raw_order_reviews`, `raw_products`, `raw_product_category_translation`, `raw_sellers`, `raw_geolocation`.
 
 ### Table: raw_customers
 
