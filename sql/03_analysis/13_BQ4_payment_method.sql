@@ -1,35 +1,24 @@
 -- ============================================================
 -- 13_BQ4_payment_method.sql
--- Tujuan: Metode pembayaran yang paling banyak dipakai pelanggan
---         repeat order.
--- Staging tables: 'stg_customers', 'stg_orders', 'stg_order_items',
--- 'stg_order_payment'
+-- Tujuan: Metode pembayaran yang dipakai pelanggan repeat order.
+-- Catatan: satu pelanggan dapat memakai lebih dari satu metode,
+--          sehingga jumlah_customer antar metode tidak dijumlahkan.
+-- Staging tables / view: 'v_customer_type', 'stg_customers',
+-- 'stg_orders', 'stg_order_payments'
 -- ============================================================
 
 USE olist_raw;
 
-WITH repeat_order AS
-    (
-        SELECT 
-            sc.customer_unique_id AS customer_unique_id,
-            COUNT(so.order_id) AS total_order,
-            CASE
-                WHEN COUNT(so.order_id) = 1 THEN 'sekali beli'
-                ELSE 'repeat order'
-            END AS kategori,
-            sop.payment_method AS payment_method
-        FROM stg_customers AS sc 
-        JOIN stg_orders AS so ON sc.customer_id = so.customer_id
-        JOIN stg_order_items AS soi ON so.order_id = soi.order_id
-        JOIN stg_order_payments sop ON soi.order_id = sop.order_id
-        WHERE so.order_status = 'delivered'
-        GROUP BY sc.customer_unique_id, sop.payment_method
-    )
-
-    SELECT 
-        payment_method,
-        COUNT(customer_unique_id) AS jumlah_customer
-    FROM repeat_order
-    WHERE kategori = 'repeat order'
-    GROUP BY payment_method
-    ORDER BY jumlah_customer DESC;
+SELECT sop.payment_method,
+       COUNT(DISTINCT vc.customer_unique_id) AS jumlah_customer,
+       ROUND(COUNT(DISTINCT vc.customer_unique_id)
+             / (SELECT COUNT(*) FROM v_customer_type
+                WHERE kategori = 'repeat order') * 100, 2) AS persen_dari_repeat
+FROM v_customer_type AS vc
+JOIN stg_customers AS sc ON vc.customer_unique_id = sc.customer_unique_id
+JOIN stg_orders AS so ON sc.customer_id = so.customer_id
+JOIN stg_order_payments AS sop ON so.order_id = sop.order_id
+WHERE vc.kategori = 'repeat order'
+  AND so.order_status = 'delivered'
+GROUP BY sop.payment_method
+ORDER BY jumlah_customer DESC;

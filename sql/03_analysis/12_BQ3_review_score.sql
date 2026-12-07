@@ -1,58 +1,56 @@
 -- ============================================================
 -- 12_BQ3_review_score.sql
--- Tujuan: Melihat rata-rata nilai review score yang diberikan
---         oleh pelanggan repeat order.
--- Staging tables: 'stg_customers', 'stg_orders',
--- 'stg_order_reviews'
+-- Tujuan: Membandingkan review score pelanggan repeat order
+--         dengan pelanggan sekali beli.
+-- Catatan: review dirata-ratakan per pesanan (satu pesanan dapat
+--          memiliki lebih dari satu review), lalu per pelanggan.
+-- Staging tables / view: 'v_customer_type', 'stg_customers',
+-- 'stg_orders', 'stg_order_reviews'
 -- ============================================================
 
 USE olist_raw;
 
--- Melihat Rata-rata Nilai Review Score yang Repeat Order
-WITH repeat_cust AS
-    (
-    SELECT 
-        sc.customer_unique_id AS customer_unique_id,
-        COUNT(so.order_id) AS total_order,
-        CASE
-            WHEN COUNT(so.order_id) = 1 THEN 'sekali beli'
-            ELSE 'repeat order'
-        END AS kategori,
-        AVG(sor.review_score) AS review_score
-    FROM stg_customers AS sc
-        JOIN stg_orders AS so ON sc.customer_id = so.customer_id
-        JOIN stg_order_reviews AS sor ON so.order_id = sor.order_id
+WITH review_per_order AS (
+    SELECT order_id, AVG(review_score) AS review_score
+    FROM stg_order_reviews
+    GROUP BY order_id
+),
+cust_review AS (
+    SELECT vc.customer_unique_id, vc.kategori,
+           AVG(rpo.review_score) AS review_score
+    FROM v_customer_type AS vc
+    JOIN stg_customers AS sc ON vc.customer_unique_id = sc.customer_unique_id
+    JOIN stg_orders AS so ON sc.customer_id = so.customer_id
+    JOIN review_per_order AS rpo ON so.order_id = rpo.order_id
     WHERE so.order_status = 'delivered'
-    GROUP BY sc.customer_unique_id
-    )
-
+    GROUP BY vc.customer_unique_id, vc.kategori
+)
 SELECT kategori,
-    ROUND(AVG(review_score), 2) AS avg_rating
-FROM repeat_cust
-WHERE kategori = 'repeat order'
+       COUNT(*) AS jumlah_customer,
+       ROUND(AVG(review_score), 2) AS avg_rating
+FROM cust_review
 GROUP BY kategori;
 
--- Melihat Distribusi Nilai Review Score Repeat Order
-WITH repeat_cust AS
-    (
-    SELECT 
-        sc.customer_unique_id AS customer_unique_id,
-        COUNT(so.order_id) AS total_order,
-        CASE
-            WHEN COUNT(so.order_id) = 1 THEN 'sekali beli'
-            ELSE 'repeat order'
-        END AS kategori,
-        AVG(sor.review_score) AS review_score
-    FROM stg_customers AS sc
-        JOIN stg_orders AS so ON sc.customer_id = so.customer_id
-        JOIN stg_order_reviews AS sor ON so.order_id = sor.order_id
+WITH review_per_order AS (
+    SELECT order_id, AVG(review_score) AS review_score
+    FROM stg_order_reviews
+    GROUP BY order_id
+),
+cust_review AS (
+    SELECT vc.customer_unique_id, vc.kategori,
+           AVG(rpo.review_score) AS review_score
+    FROM v_customer_type AS vc
+    JOIN stg_customers AS sc ON vc.customer_unique_id = sc.customer_unique_id
+    JOIN stg_orders AS so ON sc.customer_id = so.customer_id
+    JOIN review_per_order AS rpo ON so.order_id = rpo.order_id
     WHERE so.order_status = 'delivered'
-    GROUP BY sc.customer_unique_id
-    )
-
-SELECT ROUND(review_score) AS review_score,
-    COUNT(customer_unique_id) AS jumlah_customer
-FROM repeat_cust
-WHERE kategori = 'repeat order'
-GROUP BY ROUND(review_score)
-ORDER BY review_score;
+    GROUP BY vc.customer_unique_id, vc.kategori
+)
+SELECT kategori,
+       ROUND(review_score) AS review_score,
+       COUNT(*) AS jumlah_customer,
+       ROUND(COUNT(*) / SUM(COUNT(*)) OVER (PARTITION BY kategori) * 100, 2)
+           AS persen_dalam_kategori
+FROM cust_review
+GROUP BY kategori, ROUND(review_score)
+ORDER BY kategori, review_score;

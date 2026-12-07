@@ -1,28 +1,37 @@
 # Business Report - Customer Retention Analysis
 
-## 1. Business Context (Konteks Bisnis)
-Olist merupakan platform marketplace yang digunakan sebagai penghubung antara penjual dengan pelanggan di Brazil.
+## Executive Summary
+Analisis ini bertujuan untuk memahami perbandingan pelanggan sekali order dan repeat order serta karakteristik pelanggan repeat order pada platform marketplace Olist.
 
-Di dunia marketplace, **retensi pelanggan** menjadi perhatian utama dalam melihat performa pendapatan, karena pelanggan yang melakukan **repeat order lebih menguntungkan** dibandingkan yang hanya sekali order. Jika perusahaan terus melakukan promosi untuk menggaet pelanggan baru tanpa memperhatikan pelanggan yang sudah ada, ini bisa berisiko perusahaan mengalami kerugian karena **biaya akuisisi pelanggan baru lebih mahal** dibanding mempertahankan pelanggan yang repeat order.
+Hasil analisis menunjukkan bahwa hanya 3% pelanggan (2,801) yang melakukan repeat order dari total 93,358 pelanggan dengan pesanan berstatus delivered. Pelanggan repeat paling banyak membeli kategori bed_bath_table (842 order), sports_leisure (575), dan furniture_decor (574). Rata-rata review pelanggan repeat (4.21) hampir sama dengan pelanggan sekali beli (4.15), dan credit card dipakai oleh 82.04% pelanggan repeat. Pelanggan dengan pesanan pertama tepat waktu sedikit lebih sering repeat (3.04%) dibandingkan yang terlambat (2.52%), tetapi selisihnya kecil.
+
+Analisis ini bersifat deskriptif sehingga belum dapat menyimpulkan penyebab repeat order. Perusahaan disarankan membandingkan pelanggan repeat dengan pelanggan sekali beli sebelum merancang strategi promosi.
+
+---
+
+## 1. Business Context (Konteks Bisnis)
+Olist merupakan platform marketplace yang menghubungkan penjual dengan pelanggan di Brazil.
+
+Dalam bisnis marketplace, retensi pelanggan umumnya dianggap penting karena mempertahankan pelanggan yang sudah ada sering dinilai lebih murah dibandingkan mendapatkan pelanggan baru. Namun, data biaya akuisisi tidak tersedia pada dataset ini, sehingga analisis difokuskan pada perilaku pelanggan yang melakukan repeat order.
 
 ---
 
 ## 2. Business Problem (Masalah Bisnis)
-Perusahaan tidak memiliki pemahaman dalam **mengelompokkan pelanggan sekali order dengan yang repeat order**, hal ini bisa berakibat pada pendapatan dan juga biaya promosi. Jika hal ini tidak segera dilakukan, perusahaan dapat mengalami kerugian akibat **over budget dalam melakukan promosi** dan juga dapat terjadi **penurunan pelanggan repeat order** di bulan-bulan selanjutnya.
+Perusahaan perlu memahami seberapa besar proporsi pelanggan yang kembali melakukan pembelian, serta karakteristik pelanggan tersebut (kategori produk, review, metode pembayaran, dan ketepatan pengiriman). Tanpa pemahaman ini, strategi promosi berisiko tidak tepat sasaran.
 
 ---
 
 ## 3. Business Objective (Tujuan Bisnis)
-Tujuan dari analisis ini adalah melihat **faktor pendorong** apa saja yang bisa menjadikan pelanggan melakukan repeat order, sehingga perusahaan dapat mengambil keputusan dalam melakukan **promosi ke berbagai segmen pelanggan**.
+Tujuan dari analisis ini adalah melihat karakteristik pelanggan yang melakukan repeat order (kategori produk, review, metode pembayaran, dan ketepatan pengiriman), sehingga perusahaan dapat mempertimbangkan strategi promosi ke berbagai segmen pelanggan.
 
 ---
 
 ## 4. Business Questions (Pertanyaan Bisnis)
 1. Berapa persen perbandingan customer sekali order vs repeat order?
-2. Kategori produk apa yang paling sering di repeat order?
-3. Berapa rata-rata nilai review score customer yang repeat order?
-4. Apakah metode pembayaran mempengaruhi perilaku pelanggan dalam repeat order?
-5. Apakah ketepatan pengiriman dapat mempengaruhi repeat order?
+2. Kategori produk apa yang paling banyak dibeli pelanggan repeat order?
+3. Berapa rata-rata review score pelanggan repeat order, dan bagaimana dibandingkan dengan pelanggan sekali beli?
+4. Metode pembayaran apa yang paling banyak digunakan pelanggan repeat order?
+5. Apakah proporsi pelanggan repeat order berbeda antara pelanggan yang pesanan pertamanya tepat waktu dan yang terlambat?
 
 ---
 
@@ -41,53 +50,76 @@ Tujuan dari analisis ini adalah melihat **faktor pendorong** apa saja yang bisa 
   - **Staging:** Data dibersihkan dan dipilih kolom yang relevan
   - **Analisis:** Query SQL untuk menjawab setiap business question
   - **Visualisasi:** Hasil analisis divisualisasikan di notebook dan dashboard
-
+  - **Definisi:** Pelanggan repeat order adalah customer_unique_id dengan 2 pesanan atau lebih berstatus delivered (view v_customer_type). Ketepatan pengiriman dihitung dari pesanan pertama pelanggan: tepat waktu bila tanggal tiba tidak melewati tanggal estimasi. Review score dirata-ratakan per pesanan, lalu per pelanggan.
+  
 ---
 
 ## 7. Key Findings
 
 ### BQ1: Perbandingan Customer Sekali Order vs Repeat Order
-**Fakta:** **97%** (90.557) pelanggan hanya melakukan 1 kali pembelian, sedangkan hanya **3%** (2.801) pelanggan yang melakukan pembelian berulang (repeat order).
+**Fakta:** **97%** (90,557) pelanggan hanya melakukan 1 kali pembelian, sedangkan hanya **3%** (2,801) pelanggan yang melakukan pembelian berulang (repeat order).
 
-**Insight:** Tingkat retensi pelanggan Olist **sangat rendah**, mayoritas pelanggan tidak kembali setelah pembelian pertama. Perusahaan berisiko terus mengeluarkan biaya akuisisi tanpa membangun basis pelanggan setia.
+![Perbandingan Customer Sekali Order vs Repeat Order](images/grafik_bq1.png)
+
+**Insight:** Tingkat retensi pelanggan Olist **sangat rendah**, mayoritas pelanggan tidak kembali setelah pembelian pertama. 
 
 ---
 
-### BQ2: Kategori Produk Yang Paling Sering di Repeat Order
-**Fakta:** **`bed_bath_table`** merupakan kategori produk tertinggi yang sering di repeat order sebanyak **12.341 order**, diikuti **`health_beauty`** sebanyak **10.103 order**.
+### BQ2: Kategori Produk yang Paling Banyak Dibeli Pelanggan Repeat Order
+**Fakta:** Kategori yang paling banyak dibeli pelanggan repeat adalah `bed_bath_table` (842 order), diikuti `sports_leisure` (575), `furniture_decor` (574), dan `health_beauty` (485).
 
-**Insight:** Kebutuhan rumah tangga lebih sering dilakukan repeat order. Perusahaan dapat melakukan pengelompokkan dalam prioritas promosi produk.
+![Kategori Produk Repeat Order](images/grafik_bq2.png)
+
+**Insight:** Hasil ini menunjukkan apa yang dibeli pelanggan repeat, bukan kategori yang mendorong repeat order, karena belum dibandingkan dengan pelanggan sekali beli.
 
 ---
 
 ### BQ3: Rata-rata Nilai Review Score Pelanggan Repeat Order
-**Fakta:** Nilai rata-rata review score dari pelanggan repeat order adalah **4.2 dari 5**. Mayoritas pelanggan memberi nilai **5** (1.726 pelanggan).
+**Fakta:** Rata-rata review score pelanggan repeat adalah **4.21**, dibandingkan **4.15** pada pelanggan sekali beli. Mayoritas pelanggan repeat memberi nilai **5** (1,699 pelanggan), dan 203 pelanggan memberi nilai 1–2.
 
-**Insight:** Nilai rata-rata review score sudah cukup tinggi, tetapi perlu diperhatikan bahwa ada **211 pelanggan** yang balik beli namun memberikan score **1–2**. Score rendah ini menandakan pelanggan tetap setia menggunakan platform meski mendapatkan pengalaman buruk. Perusahaan perlu mencari tahu penyebab mereka memberikan score rendah tapi tetap kembali membeli, **agar bisa diperbaiki sebelum loyalitas mereka terhenti**.
+![Distribusi Review Score: Repeat Order vs Sekali Beli](images/grafik_bq3.png)
 
----
-
-### BQ4: Pengaruh Metode Pembayaran pada Perilaku Pelanggan Repeat Order
-**Fakta:** **`credit_card`** merupakan metode pembayaran yang paling sering digunakan sebanyak **9.064 pelanggan**, dan sangat jarang pelanggan yang menggunakan `debit_card`.
-
-**Insight:** Pelanggan repeat order **sangat didominasi pengguna kartu kredit**. Perusahaan bisa memanfaatkan dominasi credit card dengan membuat **program cicilan atau cashback** dalam mendorong repeat order.
+**Insight:** Distribusi review kedua kelompok serupa, dengan sekitar 80% bernilai 4 atau 5, dan selisih rata-rata tergolong kecil. Score pelanggan repeat dihitung dari beberapa pesanan sehingga tidak sepenuhnya sebanding dengan pelanggan sekali beli.
 
 ---
 
-### BQ5: Pengaruh Ketepatan Pengiriman Pada Pelanggan Repeat Order
-**Fakta:** Pelanggan repeat order yang mendapatkan pesanannya **tepat waktu** sebanyak **2.616 pelanggan**, sedangkan yang **telat** sebanyak **185 pelanggan**.
+### BQ4: Metode Pembayaran Pelanggan Repeat Order
+**Fakta:** `credit_card` dipakai oleh **2,298 pelanggan repeat (82.04%)**, diikuti `boleto` (648), `voucher` (220), dan `debit_card` (62). Satu pelanggan dapat memakai lebih dari satu metode sehingga persentase tidak dijumlahkan.
 
-**Insight:** Mayoritas pelanggan repeat order menerima pesanannya tepat waktu. Namun, angka ini belum dibandingkan dengan pelanggan sekali beli, sehingga belum bisa disimpulkan bahwa ketepatan pengiriman menjadi penyebab repeat order. Analisis lanjutan diperlukan untuk menguji hubungan tersebut.
+![Metode Pembayaran Pelanggan Repeat Order](images/grafik_bq4.png)
+
+**Insight:** Pelanggan repeat didominasi pengguna kartu kredit, tetapi belum dibandingkan dengan pelanggan sekali beli, sehingga belum dapat disimpulkan bahwa metode pembayaran berkaitan dengan repeat order.
+
+---
+
+### BQ5: Ketepatan Pengiriman Pesanan Pertama dan Repeat Order
+**Fakta:** Dari 86,995 pelanggan yang pesanan pertamanya tepat waktu, **3.04%** (2,641) melakukan repeat order. Dari 6,355 pelanggan yang pesanan pertamanya terlambat, **2.52%** (160) melakukan repeat order.
+
+![Pelanggan Repeat berdasarkan Ketepatan Pengiriman Pesanan Pertama](images/grafik_bq5.png)
+
+**Insight:** Pelanggan dengan pesanan pertama tepat waktu sedikit lebih sering repeat, dengan selisih 0.52 poin persentase. Selisih ini kecil, dan analisisnya deskriptif sehingga belum membuktikan pengaruh ketepatan pengiriman.
 
 ---
 
 ## 8. Recommendations
-- Perusahaan fokus memberikan **program loyalitas atau diskon khusus** untuk pelanggan repeat order, terutama pada kategori **`bed_bath_table`** dan **`health_beauty`** yang paling banyak di repeat order.
-- Perusahaan perlu mencari tahu **penyebab score rendah (score 1 dan 2)** yang diberikan pelanggan repeat order, agar bisa diberikan solusi yang sesuai.
-- Perusahaan bisa memanfaatkan dominasi credit card dengan membuat **program cicilan atau cashback** dalam mendorong repeat order.
-- Perusahaan membuat **fitur rekomendasi seller** yang punya track record pengiriman tepat waktu setiap kali pelanggan mencari barang yang diinginkan.
+1. **Jadikan kategori `bed_bath_table`, `sports_leisure`, dan `furniture_decor` kandidat prioritas pengujian promosi.** Bandingkan dulu dengan pola pembelian pelanggan sekali beli. (Dasar: BQ2)
+2. **Pelajari penyebab review rendah** pada pelanggan yang memberi score 1–2 sebelum merancang perbaikan layanan. (Dasar: BQ3)
+3. **Bandingkan metode pembayaran pelanggan sekali beli dengan pelanggan repeat** sebelum merancang program cicilan atau cashback. (Dasar: BQ4)
+4. **Pantau ketepatan pengiriman sebagai salah satu faktor yang berkaitan dengan repeat order.** Selisihnya kecil, jadi uji lebih lanjut sebelum membuat fitur rekomendasi seller. (Dasar: BQ5)
 
 ---
 
-## 9. Executive Summary
-Analisis ini menemukan bahwa hanya **3% pelanggan** yang melakukan repeat order dari total 93.358 pelanggan. 93% pelanggan repeat order menerima pesanan tepat waktu, meski hubungannya dengan repeat order belum diuji dengan pembanding. **Credit card** sangat mendominasi metode pembayaran repeat customer (9.064 pelanggan), sehingga bisa dimanfaatkan untuk program cicilan atau cashback. Kategori produk **`bed_bath_table`** dan **`health_beauty`** paling banyak di repeat order dan bisa dijadikan prioritas promosi. Walaupun begitu, adanya **211 pelanggan yang memberi score 1–2** namun tetap kembali membeli perlu dievaluasi sebelum loyalitas mereka terhenti. Dengan analisis ini, perusahaan memiliki pemahaman dalam mengelompokkan perilaku pelanggan dan mengalokasikan **biaya promosi yang lebih tepat sasaran**.
+## 9. Limitations
+1. Analisis bersifat deskriptif sehingga tidak membuktikan sebab-akibat.
+2. BQ2 dan BQ4 hanya menggambarkan pelanggan repeat dan belum dibandingkan dengan pelanggan sekali beli.
+3. Pada BQ3, sekitar 603 pelanggan tidak memiliki review, dan score pelanggan repeat dirata-ratakan dari beberapa pesanan.
+4. Pada BQ5, analisis hanya memakai pesanan pertama berstatus delivered, 8 pelanggan tanpa tanggal tiba tidak ikut terhitung, dan tidak ada uji statistik.
+5. Hanya pesanan berstatus delivered pada periode 2016–2018 yang dianalisis. Pelanggan yang baru membeli di akhir periode belum punya waktu untuk repeat, sehingga persentase repeat bisa lebih rendah dari kondisi sebenarnya.
+6. Satu pesanan dapat berisi beberapa kategori dan metode pembayaran, sehingga angka antar kategori dan antar metode tidak dijumlahkan.
+
+---
+
+## 10. Dashboard
+Hasil analisis divisualisasikan dalam dashboard interaktif menggunakan Tableau Public.
+
+**Tableau Public:** https://public.tableau.com/app/profile/reisya.junita/viz/OlistDashboard_17966106820200/Dashboard
